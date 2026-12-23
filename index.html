@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
   <meta name="theme-color" content="#0a1214">
   <title>TINLINE 3V3 — 테이블 위의 전술 슈터</title>
+  <!-- 전쟁·전술용 폰트 (SIL OFL / Google Fonts): Black Ops One · Chakra Petch · Black Han Sans · Do Hyeon · Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&amp;family=Black+Ops+One&amp;family=Chakra+Petch:wght@500;600;700&amp;family=Do+Hyeon&amp;family=Noto+Sans+KR:wght@400;500;700;900&amp;display=swap">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101f22'/%3E%3Cpath d='M12 22h40v8H36v22h-8V30H12z' fill='%237be5dd'/%3E%3Cpath d='M46 38h10v6H46z' fill='%23ff8a45'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -15,13 +19,11 @@
   <div class="screen-vignette" aria-hidden="true"></div>
   <div id="hitVignette" aria-hidden="true"></div>
 
-  <!-- 가로 회전 안내 (세로 모바일) -->
+  <!-- 가로 화면 권장 팁 (세로 모바일 · 타이틀에서만 상단 얇은 띠로 표시, 클릭/✕ 로 닫기, 게임 진행을 가리지 않음) -->
   <div id="rotateNotice" role="status">
-    <div class="rotate-icon">
-      <svg viewBox="0 0 64 64" width="52" height="52" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="22" y="8" width="20" height="38" rx="4"/><path d="M9 44c8 7 24 10 40 2"/><path d="M42 39l8 7-10 4"/></svg>
-    </div>
-    <b>가로로 돌려 주세요</b>
-    <span>전술 화면은 가로 모드에 최적화되어 있습니다</span>
+    <span class="rn-icon" aria-hidden="true">↻</span>
+    <span class="rn-text">가로 화면 권장 <em>· 세로에서도 바로 플레이 가능</em></span>
+    <button id="rotateNoticeClose" type="button" aria-label="회전 안내 닫기">✕</button>
   </div>
 
   <!-- ===================== TITLE ===================== -->
