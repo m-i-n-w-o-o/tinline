@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="theme-color" content="#0a1214">
+  <title>TINLINE 3V3 — 테이블 위의 전술 슈터</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101f22'/%3E%3Cpath d='M12 22h40v8H36v22h-8V30H12z' fill='%237be5dd'/%3E%3Cpath d='M46 38h10v6H46z' fill='%23ff8a45'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="gameCanvas" aria-label="TINLINE 3V3 전장"></canvas>
+  <div class="screen-grade" aria-hidden="true"></div>
+  <div class="screen-vignette" aria-hidden="true"></div>
+  <div id="hitVignette" aria-hidden="true"></div>
+
+  <!-- 가로 회전 안내 (세로 모바일) -->
+  <div id="rotateNotice" role="status">
+    <div class="rotate-icon">
+      <svg viewBox="0 0 64 64" width="52" height="52" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="22" y="8" width="20" height="38" rx="4"/><path d="M9 44c8 7 24 10 40 2"/><path d="M42 39l8 7-10 4"/></svg>
+    </div>
+    <b>가로로 돌려 주세요</b>
+    <span>전술 화면은 가로 모드에 최적화되어 있습니다</span>
+  </div>
+
+  <!-- ===================== TITLE ===================== -->
+  <section id="titleScreen" class="title-screen" aria-label="타이틀 및 클래스 선택">
+    <header class="title-copy">
+      <div class="eyebrow"><span class="eyebrow-line"></span>TACTICAL TOYBOX <i>//</i> 3 vs 3 <span class="eyebrow-live"><b></b>PROTOTYPE 0.1</span></div>
+      <div class="title-lockup">
+        <div class="title-mark" aria-hidden="true">
+          <svg viewBox="0 0 72 72" width="66" height="66"><rect x="2" y="2" width="68" height="68" rx="16" fill="#152a2c" stroke="#72e4df" stroke-opacity=".35" stroke-width="2"/><path d="M14 21h44v9H43v27h-9V30H14z" fill="#e6eadd"/><path d="M47 39h12v6H47z" fill="#ff8a3d"/><circle cx="55" cy="24" r="3.5" fill="#72e4df"/></svg>
+        </div>
+        <div>
+          <h1>TINLINE<span>3V3</span></h1>
+          <p class="title-kr">테이블 위의 <strong>3:3 전술 슈터</strong></p>
+        </div>
+      </div>
+      <p class="title-desc">20초, 방호벽을 쌓아라.<br>장막이 열리면 — <em>먼저 뚫는 쪽이 이긴다.</em></p>
+      <div class="title-meta">
+        <span><i class="dot-olive"></i>BO5 3선승</span>
+        <span><i class="dot-orange"></i>AI 봇 3:3</span>
+        <span><i class="dot-cyan"></i>1호 맵 · 작업실 책상</span>
+      </div>
+    </header>
+
+    <div class="class-deck" role="radiogroup" aria-label="클래스 선택">
+      <button class="class-card selected" data-class="attacker" role="radio" aria-checked="true">
+        <span class="card-index">01</span>
+        <span class="card-check">선택됨</span>
+        <span class="class-icon icon-attacker" aria-hidden="true">
+          <svg viewBox="0 0 80 80" width="54" height="54"><path d="M10 44l44-20 8 7-12 7 18 6-2 6-24-5-8 10-6-2 5-12-19 9z" fill="currentColor"/><path d="M14 26h18v5H14z" fill="#ff8a3d"/></svg>
+        </span>
+        <span class="class-kicker">ASSAULT <i>/</i> ATTACKER</span>
+        <span class="class-name">딜러</span>
+        <span class="class-desc">빠른 연사와 높은 화력으로 포위망을 뚫는 돌격수.</span>
+        <span class="class-stats">
+          <span class="stat"><small>화력</small><span class="pips p4"><i></i><i></i><i></i><i></i><i></i></span></span>
+          <span class="stat"><small>방어</small><span class="pips p2"><i></i><i></i><i></i><i></i><i></i></span></span>
+        </span>
+        <span class="class-special"><b>화이트 위장</b> + 오렌지 포인트 <span class="spec-tag">연사 0.36s</span></span>
+      </button>
+
+      <button class="class-card" data-class="defender" role="radio" aria-checked="false">
+        <span class="card-index">02</span>
+        <span class="card-check">선택됨</span>
+        <span class="class-icon icon-defender" aria-hidden="true">
+          <svg viewBox="0 0 80 80" width="54" height="54"><path d="M40 10l25 9v23c0 15-11 24-25 29C26 66 15 57 15 42V19z" fill="currentColor"/><path d="M40 18l17 6v18c0 10-7 17-17 21-10-4-17-11-17-21V24z" fill="#10191a" opacity=".45"/><path d="M33 26h14v7h-5v18h-4V33h-5z" fill="#ffe3a8"/></svg>
+        </span>
+        <span class="class-kicker">VANGUARD <i>/</i> DEFENDER</span>
+        <span class="class-name">방어</span>
+        <span class="class-desc">중장갑과 전술 방패로 전열을 지키는 라인 홀더.</span>
+        <span class="class-stats">
+          <span class="stat"><small>화력</small><span class="pips p2"><i></i><i></i><i></i><i></i><i></i></span></span>
+          <span class="stat"><small>방어</small><span class="pips p5"><i></i><i></i><i></i><i></i><i></i></span></span>
+        </span>
+        <span class="class-special"><b>올리브 중장갑</b> + 전술 방패 <span class="spec-tag">피해 -48%</span></span>
+      </button>
+
+      <button class="class-card" data-class="healer" role="radio" aria-checked="false">
+        <span class="card-index">03</span>
+        <span class="card-check">선택됨</span>
+        <span class="class-icon icon-healer" aria-hidden="true">
+          <svg viewBox="0 0 80 80" width="54" height="54"><rect x="20" y="20" width="40" height="44" rx="12" fill="currentColor"/><path d="M35 29h10v9h10v10H45v9H35v-9H25V38h10z" fill="#4fe0da"/><circle cx="40" cy="15" r="7" fill="#e8ede8"/><path d="M10 43h10M60 43h10" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>
+        </span>
+        <span class="class-kicker">FIELD MEDIC <i>/</i> HEALER</span>
+        <span class="class-name">치료</span>
+        <span class="class-desc">SF 회복 비콘을 설치해 시안 구역 안의 아군을 지속 치료.</span>
+        <span class="class-stats">
+          <span class="stat"><small>화력</small><span class="pips p2"><i></i><i></i><i></i><i></i><i></i></span></span>
+          <span class="stat"><small>방어</small><span class="pips p2"><i></i><i></i><i></i><i></i><i></i></span></span>
+        </span>
+        <span class="class-special"><b>화이트/민트 의무병</b> + 힐 비콘 <span class="spec-tag">초당 +6.5</span></span>
+      </button>
+    </div>
+
+    <footer class="title-footer">
+      <div class="selected-summary">
+        <span class="summary-label">선택한 클래스</span>
+        <strong id="selectedClassName">딜러</strong>
+        <span class="summary-sep">/</span>
+        <span id="selectedClassEn">ASSAULT · 공격 특화</span>
+      </div>
+      <div class="title-footer-actions">
+        <button id="howtoBtn" class="btn-ghost" type="button">조작 안내</button>
+        <button id="startBtn" class="btn-primary" type="button">
+          <span class="btn-sub">DEPLOY TO SECTOR 01</span>
+          <span class="btn-main">작전 투입 <i>→</i></span>
+          <kbd>ENTER</kbd>
+        </button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ===================== HUD ===================== -->
+  <section id="hud" class="hud hidden" aria-label="전장 HUD">
+    <div class="hud-top">
+      <aside class="squad-panel panel">
+        <div class="panel-cap"><span>ALPHA SQUAD</span><i id="squadAlive">3 / 3</i></div>
+        <div class="squad-row" data-index="0">
+          <span class="sq-index">A1</span><span class="sq-class">딜러</span><span class="sq-name">MINWOO</span>
+          <span class="sq-bar"><i></i></span><span class="sq-state">READY</span>
+        </div>
+        <div class="squad-row" data-index="1">
+          <span class="sq-index">A2</span><span class="sq-class">방어</span><span class="sq-name">K-07</span>
+          <span class="sq-bar"><i></i></span><span class="sq-state">READY</span>
+        </div>
+        <div class="squad-row" data-index="2">
+          <span class="sq-index">A3</span><span class="sq-class">치료</span><span class="sq-name">NOVA</span>
+          <span class="sq-bar"><i></i></span><span class="sq-state">READY</span>
+        </div>
+      </aside>
+
+      <div class="score-panel panel">
+        <div class="team-block alpha">
+          <div class="team-emblem">A</div>
+          <div class="team-label"><small>ALPHA</small><b>아군</b></div>
+          <div class="team-pips" id="alphaPips"><i></i><i></i><i></i></div>
+          <div class="team-score" id="alphaScore">0</div>
+        </div>
+        <div class="match-center">
+          <div class="phase-chip"><i></i><span id="phaseChip">준비 페이즈</span></div>
+          <div class="clock" id="matchClock">00:20</div>
+          <div class="round-line"><span>ROUND</span><b id="roundNum">1</b><span>/ 5</span><em>·</em><span id="roundState">BLIND BUILD</span></div>
+        </div>
+        <div class="team-block bravo">
+          <div class="team-score" id="bravoScore">0</div>
+          <div class="team-pips" id="bravoPips"><i></i><i></i><i></i></div>
+          <div class="team-label"><small>BRAVO</small><b>적군</b></div>
+          <div class="team-emblem">B</div>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="muteBtn" class="icon-btn" type="button" aria-label="음소거 전환" title="음소거"><span class="icon-sound">◖))</span><small>SOUND</small></button>
+        <button id="helpBtn" class="icon-btn" type="button" aria-label="조작 안내" title="조작 안내"><span>?</span><small>HELP</small></button>
+      </div>
+    </div>
+
+    <div id="phaseBanner" class="phase-banner">
+      <span class="pb-kicker">PHASE 01</span>
+      <strong>방호벽 구축</strong>
+      <small>20초 안에 구조물을 옮겨 진지를 설계하라</small>
+    </div>
+
+    <div id="zonePanel" class="zone-panel panel hidden">
+      <div class="zone-head"><span class="zone-icon">◆</span><b>중앙 점령 구역 <em>SUDDEN DEATH</em></b><span id="zoneStatus">점령 중</span></div>
+      <div class="zone-bars">
+        <div class="zb alpha"><i id="zoneAlphaFill"></i></div>
+        <span id="zoneScore">0 : 0</span>
+        <div class="zb bravo"><i id="zoneBravoFill"></i></div>
+      </div>
+    </div>
+
+    <div id="killFeed" class="kill-feed" aria-live="polite"></div>
+
+    <div id="worldPrompt" class="world-prompt">
+      <span class="wp-key" id="promptKey">E</span>
+      <div class="wp-copy"><b id="promptTitle">들기</b><small id="promptSub">가까운 구조물을 옮기세요</small></div>
+    </div>
+
+    <div id="toast" class="toast" role="status"></div>
+    <div id="spectateTag" class="spectate-tag hidden"><i></i><span>아군 자동 관전 중</span><b id="spectateName">K-07</b></div>
+
+    <div class="bottom-hud">
+      <div class="vital-panel panel">
+        <div class="vital-id">
+          <span class="vital-class" id="vitalClass">딜러</span>
+          <span class="vital-name" id="vitalName">MINWOO</span>
+        </div>
+        <div class="vital-bars">
+          <div class="hp-line"><span class="tag">HP</span><div class="hp-track"><i id="hpFill"></i><b class="hp-ticks"></b></div><span class="hp-num" id="hpNum">100</span></div>
+          <div class="ammo-line"><span class="tag">AMMO</span><b id="ammoNum">14</b><span>/ <i id="ammoMag">14</i></span><em id="reloadHint">R 재장전</em></div>
+        </div>
+      </div>
+      <div class="stamina-panel">
+        <div class="stamina-label"><span>STAMINA</span><b id="staminaVal">100</b></div>
+        <div class="stamina-track"><i id="staminaFill"></i></div>
+        <div class="stamina-hint"><span>SPACE</span> 넘기 / 슬라이드 <em>·</em> <span id="dashHint">30</span></div>
+      </div>
+      <div class="desktop-skill" id="desktopSkill">
+        <span class="ds-key">Q</span>
+        <div><b id="dsSkillName">SF 회복 비콘</b><small id="dsSkillStatus">Q · 준비됨</small></div>
+      </div>
+    </div>
+
+    <div class="desktop-hint">
+      <span><kbd>WASD</kbd> 이동</span><span><kbd>SHIFT</kbd> 달리기</span><span><kbd>LMB</kbd> 사격</span><span><kbd>SPACE</kbd> 넘기/슬라이드</span><span><kbd>E</kbd> 들기/놓기</span><span><kbd>Q</kbd> 스킬</span><span><kbd>R</kbd> 재장전</span>
+    </div>
+
+    <!-- Touch / landscape mobile controls -->
+    <div class="touch-layer">
+      <div class="joystick stick-l" id="stickL">
+        <div class="stick-ring"><span class="stick-dir up">▲</span><span class="stick-dir dn">▼</span><span class="stick-dir lf">◀</span><span class="stick-dir rt">▶</span><i class="stick-knob"></i></div>
+        <label>MOVE <em>· 달리기</em></label>
+      </div>
+      <div class="joystick stick-r" id="stickR">
+        <div class="stick-ring"><span class="stick-reticle"></span><i class="stick-knob"></i></div>
+        <label>AIM <em>· 사격</em></label>
+      </div>
+      <div class="touch-actions">
+        <button class="act-btn pickup" data-action="pickup" type="button"><span class="act-glyph">E</span><b id="actPickupLabel">들기</b><small id="actPickupSub">HOLD</small></button>
+        <button class="act-btn skill" data-action="skill" type="button"><span class="act-glyph">Q</span><b>스킬</b><small id="actSkillSub">READY</small></button>
+        <button class="act-btn dash" data-action="dash" type="button"><span class="act-glyph">⇧</span><b>넘기기</b><small>DASH</small></button>
+        <button class="act-btn reload" data-action="reload" type="button"><span class="act-glyph">↻</span><b>재장전</b><small id="actReloadSub">12</small></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== ROUND / MATCH OVERLAY ===================== -->
+  <div id="roundOverlay" class="round-overlay hidden" aria-live="assertive">
+    <div class="ro-card">
+      <div class="ro-kicker" id="roKicker">ROUND 1</div>
+      <div class="ro-emblem" id="roEmblem">A</div>
+      <h2 id="roTitle">아군 승리</h2>
+      <p id="roReason">적 전멸</p>
+      <div class="ro-score"><span class="a">ALPHA <b id="roAlpha">1</b></span><i>:</i><span class="b"><b id="roBravo">0</b> BRAVO</span></div>
+      <div class="ro-next" id="roNext">다음 라운드 준비 중...</div>
+      <div class="ro-buttons hidden" id="roButtons">
+        <button id="rematchBtn" class="btn-primary" type="button"><span class="btn-main">재대결 <i>↻</i></span></button>
+        <button id="changeClassBtn" class="btn-ghost" type="button">클래스 변경</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== HELP MODAL ===================== -->
+  <div id="howtoModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="howtoTitle">
+    <div class="modal-card panel">
+      <button id="howtoClose" class="modal-close" type="button" aria-label="닫기">✕</button>
+      <div class="modal-kicker">FIELD MANUAL // 01</div>
+      <h2 id="howtoTitle">작전 요령</h2>
+      <div class="manual-grid">
+        <div><b>01 · 20초 구축</b><p>준비 페이즈에 자기 진영의 구조물을 <kbd>E</kbd>로 들고 옮겨 방호벽을 쌓으세요. 장막 너머 적 진지는 0초에 공개됩니다.</p></div>
+        <div><b>02 · 구조물 특성</b><p>나무=가볍고 약함 · 드럼통=피격 시 튕기고 구름 · 저지 배리어=중간, 넘기 가능 · 콘크리트=무겁고 매우 튼튼.</p></div>
+        <div><b>03 · 느린 총알</b><p>총알은 눈에 보일 정도로 느립니다. <kbd>LMB</kbd>/우측 스틱으로 예측 사격하고, 3인이 집중하면 회피가 어렵습니다.</p></div>
+        <div><b>04 · 스태미나</b><p><kbd>SPACE</kbd> 대시로 넘기/슬라이드. 스태미나 30을 쓰며, 25 아래로는 대시할 수 없습니다.</p></div>
+        <div><b>05 · 수드데스</b><p>25초가 남으면 중앙 점령 구역이 열립니다. 더 많은 인원이 구역 안에 있으면 점령도가 오르고, 100%에서 승리합니다.</p></div>
+        <div><b>06 · 치료 비콘</b><p>치료 클래스는 <kbd>Q</kbd>로 시안 구역의 SF 회복 장비를 설치합니다. 아군을 초당 회복시키지만 적 총탄에 파괴됩니다.</p></div>
+      </div>
+      <div class="manual-keys">
+        <span><kbd>WASD</kbd> 이동</span><span><kbd>SHIFT</kbd> 달리기</span><span><kbd>LMB</kbd> 사격</span><span><kbd>SPACE</kbd> 넘기/슬라이드</span><span><kbd>E</kbd> 들기/놓기</span><span><kbd>Q</kbd> 스킬</span><span><kbd>R</kbd> 재장전</span><span><kbd>ESC</kbd> 닫기</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="loading" class="loading">
+    <div class="loading-box">
+      <div class="loading-logo">TINLINE<span>3V3</span></div>
+      <div class="loading-bar"><i></i></div>
+      <small>전장 에셋 · 텍스처 · 전술 그리드 준비 중</small>
+    </div>
+  </div>
+</div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
